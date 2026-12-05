@@ -6,21 +6,34 @@ This file serves as the single source of truth for understanding the project. It
 
 ## Project Summary
 
-<!-- Brief overview of what this project does and its purpose -->
+**joby** is a Coaching Program Platform application — it delivers structured coaching
+programs to participants, with distinct coach and participant experiences, program
+and content delivery, and progress tracking. Built on Next.js 15 (App Router) with
+NeonDB (PostgreSQL) and Better Auth, deployed to Vercel.
 
 ---
 
 ## Architecture Overview
 
-<!-- High-level description of system architecture -->
+Next.js 15 App Router app rendered on Vercel. Uses a mix of Server Components,
+Server Actions, and API route handlers. Server-side auth via Better Auth (Neon
+integration); data persisted in NeonDB (PostgreSQL) and accessed through a
+services layer — never directly from components. Route groups separate auth-gated
+areas from public ones; middleware enforces auth.
 
 ### Key Components
 
-<!-- List main components/modules and their responsibilities -->
+- **App Router (`src/app/`)** — pages, layouts, route handlers (`api/`), Server Actions
+- **Auth (`src/lib/auth.ts`, `auth-client.ts`)** — Better Auth server + client config
+- **Database (`src/lib/db.ts`, `src/services/`)** — NeonDB client; all queries via services
+- **Components (`src/components/`)** — React components grouped by feature, shadcn/ui primitives
+- **Middleware (`src/middleware.ts`)** — route protection for auth-gated areas
 
 ### Data Flow
 
-<!-- Describe how data moves through the system -->
+Client/Server Component → Server Action or API route → service layer (`src/services/`)
+→ NeonDB. Auth state resolved server-side via Better Auth session, enforced in
+middleware and server handlers.
 
 ---
 
@@ -54,12 +67,26 @@ This file serves as the single source of truth for understanding the project. It
 |------|---------|
 | `CLAUDE.md` | Claude Code instructions and project config |
 | `codebase-context.md` | This file - project context and state |
+| `project-context.md` | Rules of the road read by all PACT agents |
+| `next.config.ts` | Next.js configuration |
+| `src/app/layout.tsx` | Root layout |
+| `src/middleware.ts` | Auth route protection |
+| `src/lib/auth.ts` | Better Auth server config |
+| `src/lib/db.ts` | NeonDB client |
 
 ---
 
 ## External Dependencies
 
-<!-- List key external services, APIs, or libraries -->
+| Service / Library | Purpose |
+|-------------------|---------|
+| Next.js 15 (App Router) | Framework |
+| NeonDB (PostgreSQL) | Database |
+| Better Auth | Authentication (Neon integration) |
+| Tailwind CSS v4 | Styling |
+| shadcn/ui | UI component library |
+| Lucide React | Icons |
+| Vercel | Deployment / hosting |
 
 ---
 
@@ -69,15 +96,20 @@ This file serves as the single source of truth for understanding the project. It
 
 ### Naming Conventions
 
-<!-- e.g., camelCase for variables, PascalCase for components -->
+- PascalCase for React components, camelCase for variables/functions
+- One component per file; files under 500 lines
+- No `any` types — use `unknown` and narrow
 
 ### File Organization
 
-<!-- How files should be organized -->
+- Server Actions in `src/app/actions/`
+- NeonDB queries always through `src/services/` — never direct from components
+- Better Auth: server config in `src/lib/auth.ts`, client in `src/lib/auth-client.ts`
 
 ### Error Handling
 
-<!-- Standard error handling approach -->
+- Zod for all external input validation
+- Error boundaries on all page-level components
 
 ---
 

@@ -108,18 +108,84 @@ KB path configured in `project-context.md` under `KB & Protocol`.
 
 ## Project Overview
 
+**joby** — a Coaching Program Platform application. Delivers structured coaching
+programs to participants, with coach and participant experiences, program/content
+delivery, and progress tracking.
+
 ## Technology Stack
+
+| Layer | Technology |
+|-------|------------|
+| Framework | Next.js 15 (App Router) |
+| Language | TypeScript (strict) |
+| UI | React |
+| Styling | Tailwind CSS v4 |
+| UI Components | shadcn/ui |
+| Icons | Lucide React |
+| Database | NeonDB (PostgreSQL) |
+| Auth | Better Auth (Neon integration) |
+| Deployment | Vercel |
+| Package Manager | npm |
 
 ## Project Structure
 
+```
+src/
+├── app/              # Next.js App Router pages and layouts
+│   ├── (auth)/       # Auth-gated routes
+│   └── api/          # API route handlers
+├── components/       # Reusable React components (grouped by feature)
+├── lib/              # Utility libraries and clients
+│   ├── auth.ts       # Better Auth server config
+│   ├── auth-client.ts# Better Auth client
+│   └── db.ts         # NeonDB client
+├── hooks/            # Custom React hooks
+├── types/            # TypeScript type definitions
+├── services/         # Business logic (server-side)
+└── utils/            # Pure utility functions
+
+docs/                 # PACT phase outputs (never in src/)
+_bmad-output/         # Planning artifacts (gitignored)
+sandbox/              # Design mockups (gitignored)
+```
+
 ## Development Commands
 
+| Command | Purpose |
+|---------|---------|
+| `npm run dev` | Start development server (port 3000) |
+| `npm run build` | Production build |
+| `npm run type-check` | TypeScript verification (no emit) |
+| `npm run lint` | ESLint check |
+| `npm run test` | Run test suite |
+
 ## Quick Recovery Commands
+
+```bash
+# Kill stuck port
+lsof -ti:3000 | xargs kill -9
+
+# Full verification before commit
+npm run type-check && npm run build
+
+# Check git state
+git status && git log -3 --oneline
+```
 
 ## MCP Tool Capabilities
 
 | MCP Server | Tools | When to Use |
 |------------|-------|-------------|
 | **Obsidian** | `get_vault_file`, `create_vault_file`, `patch_vault_file`, `search_vault_simple`, `list_vault_files` | Project knowledge base |
+| **NeonDB** | `run_sql`, migrations | Database operations during development |
 
 ## Environment Variables
+
+```bash
+# Better Auth
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=
+
+# NeonDB
+DATABASE_URL=
+```

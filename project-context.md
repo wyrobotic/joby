@@ -5,41 +5,24 @@
 
 ## Project Name
 
-<!-- Replace with project name -->
+**joby** — Coaching Program Platform application.
 
 ## KB & Protocol
 
-The project knowledge base lives in the WyrOPS Obsidian vault, one folder per
-project under `Code_KB/`. Replace `{ProjectName}` with the project's KB folder
-name (set by `/start-project`).
-
 - **Obsidian vault:** `WyrOPS`
-- **Obsidian KB:** `Code_KB/{ProjectName}/` — vault-relative path for Obsidian MCP
+- **Obsidian KB:** `Code_KB/joby/` — vault-relative path for Obsidian MCP
   tools (`get_vault_file`, `create_vault_file`, `patch_vault_file`, `list_vault_files`)
-- **Filesystem KB path:** `/Users/wyro/Library/CloudStorage/Dropbox-Personal/Obsidian/Claude/WyrOPS/Code_KB/{ProjectName}/` — use with Desktop Commander or shell
+- **Filesystem KB path:** `/Users/wyro/Library/CloudStorage/Dropbox-Personal/Obsidian/Claude/WyrOPS/Code_KB/joby/` — use with Desktop Commander or shell
 - **Global protocol files** (in `Code_KB/`): `_Workflow-Protocol.md`,
   `_Concept-Index-Templates.md`, `_Knowledge-Base-Protocol.md`
+- **Concept-ID prefix:** `CJB` — used by `/explore`, `/concepts`, `/prd`
 
-Project folder layout:
+Folder layout: `Product Concept.md`, `Concepts/{Developing,Ready,Shipped}/`,
+`Project/` (roadmap, progress-log, context, decisions), `PRDs/`, `Specs/`, `Notes/`.
 
-```
-Code_KB/{ProjectName}/
-├── Product Concept.md
-├── Concepts/
-│   ├── Developing/   (_index.md + concept docs)
-│   ├── Ready/        (_index.md + concept docs)
-│   └── Shipped/
-├── Project/          (roadmap.md, progress-log.md, context.md, decisions.md)
-├── PRDs/             (backup copies)
-├── Specs/
-└── Notes/
-```
-
-> **Legacy paths:** commands and skills that say `Claude KB/{Project}/` mean this
-> `Code_KB/{ProjectName}/` folder. New concept docs are created from
-> `Code_KB/_Concept-Template.md` (the canonical concept-doc template, referenced by
-> the `concept-workspace` skill and `/explore`). Do not confuse it with
-> `_Concept-Index-Templates.md`, which templates the `_index.md` files, not concept docs.
+> **Obsidian MCP fallback:** when `get_vault_file`/`create_vault_file` fail (404 on
+> nested paths, or self-signed-cert connection errors), read and write the vault
+> files directly on disk at the filesystem KB path above.
 
 ## Tech Stack
 
@@ -47,11 +30,12 @@ Code_KB/{ProjectName}/
 |-------|------------|
 | Framework | Next.js 15 (App Router) |
 | Language | TypeScript (strict) |
+| UI | React |
 | Styling | Tailwind CSS v4 |
 | UI Components | shadcn/ui |
 | Icons | Lucide React |
-| Database | Supabase (PostgreSQL) |
-| Auth | Clerk |
+| Database | NeonDB (PostgreSQL) |
+| Auth | Better Auth (Neon integration) |
 | Deployment | Vercel |
 | Package Manager | npm |
 
@@ -61,12 +45,12 @@ Code_KB/{ProjectName}/
 src/
 ├── app/              # Next.js App Router pages and layouts
 │   ├── (auth)/       # Auth-gated routes
-│   ├── (public)/     # Public routes
 │   └── api/          # API route handlers
 ├── components/       # Reusable React components (grouped by feature)
 ├── lib/              # Utility libraries and clients
-│   ├── supabase.ts   # Supabase client
-│   └── utils.ts      # Shared utilities
+│   ├── auth.ts       # Better Auth server config
+│   ├── auth-client.ts# Better Auth client
+│   └── db.ts         # NeonDB client
 ├── hooks/            # Custom React hooks
 ├── types/            # TypeScript type definitions
 ├── services/         # Business logic (server-side)
@@ -94,12 +78,9 @@ sandbox/              # Design mockups (gitignored)
 > it actually works. A copied `node_modules` can leave ESLint crashing before it
 > lints anything.
 >
-> - **Astro:** there is no `lint` or `type-check` by default. Use `npm run check`
->   → `astro check`. It needs `@astrojs/check` + `typescript` in devDependencies
->   and a `"check": "astro check"` script.
 > - **ESLint:** add `".claude/**"` to the config's ignores. Agent worktrees under
 >   `.claude/worktrees/` are full repo copies, and without the ignore they swamp
->   the output. In nervio they caused 1,180 of 1,236 errors.
+>   the output.
 
 ## Quick Recovery
 
@@ -120,8 +101,9 @@ git status && git log -3 --oneline
 - Zod for all external input validation
 - Server Actions in `src/app/actions/`
 - Error boundaries on all page-level components
-- Supabase queries always go through `src/services/` — never direct from components
-- Clerk `auth()` for server-side auth, `useAuth()` for client-side
+- NeonDB queries always go through `src/services/` — never direct from components
+- Better Auth: server config in `src/lib/auth.ts`, client helpers in
+  `src/lib/auth-client.ts`; resolve session server-side, enforce in middleware
 - Files stay under 500 lines — split by responsibility if exceeded
 - One component per file
 
@@ -129,19 +111,16 @@ git status && git log -3 --oneline
 
 | Server | Tools | Use For |
 |--------|-------|---------|
-| Obsidian | get_vault_file, create_vault_file, patch_vault_file, search_vault_simple | Project KB — product context, roadmap, progress log |
-| Linear | Issue management | Task tracking — create/update issues |
-| Supabase | apply_migration, execute_sql | DB operations during development |
+| Obsidian | get_vault_file, create_vault_file, patch_vault_file, search_vault_simple, list_vault_files | Project KB — product context, roadmap, progress log |
+| NeonDB | run_sql, migrations | DB operations during development |
 
 ## Environment Variables Required
 
 ```bash
-# Clerk
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
-CLERK_SECRET_KEY=
+# Better Auth
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=
 
-# Supabase
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
+# NeonDB
+DATABASE_URL=
 ```
