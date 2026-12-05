@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/wyro/Library/CloudStorage/Dropbox-Personal/Obsidian/Claude/WyrOPS/Code_KB/**)",
+      "Edit(//Users/wyro/Library/CloudStorage/Dropbox-Personal/Obsidian/Claude/WyrOPS/Code_KB/**)",
+      "Write(//Users/wyro/Library/CloudStorage/Dropbox-Personal/Obsidian/Claude/WyrOPS/Code_KB/**)"
+    ],
+    "additionalDirectories": [
+      "/Users/wyro/Library/CloudStorage/Dropbox-Personal/Obsidian/Claude/WyrOPS/Code_KB"
+    ]
+  }
+}
