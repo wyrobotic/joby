@@ -157,7 +157,6 @@ sandbox/              # Design mockups (gitignored)
 | `npm run build` | Production build |
 | `npm run type-check` | TypeScript verification (no emit) |
 | `npm run lint` | ESLint check |
-| `npm run test` | Run test suite |
 
 ## Quick Recovery Commands
 
@@ -189,3 +188,5 @@ BETTER_AUTH_URL=
 # NeonDB
 DATABASE_URL=
 ```
+
+Copy `.env.example` to `.env.local`. Generate the secret with `npx @better-auth/cli secret`; create tables with `npx @better-auth/cli migrate`.
